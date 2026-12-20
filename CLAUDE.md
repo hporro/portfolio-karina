@@ -82,11 +82,13 @@ Notes:
   labels; it falls back to English, then to the key itself.
 - Rebuilds: on push to `main`, hourly schedule, the manual "Run workflow" button, and
   `repository_dispatch` with event type `notion-update`.
-- **Publish button in Notion**: a Notion "Send webhook" button on the "Karina's website"
-  page calls the Cloudflare Worker in `notion-hook/` (header `X-Publish-Secret`), which
-  runs the deploy workflow via `workflow_dispatch`. Its GitHub token is fine-grained with
-  only Actions read/write on this repo. A GET on the worker URL shows the latest deploy
-  status. Setup steps: `notion-hook/README.md`. Webhook buttons need a paid Notion plan.
+- **Publish from Notion (free plan)**: the "Karina's website" page links to the
+  Cloudflare Worker in `notion-hook/` as `https://<worker>/#key=<HOOK_SECRET>`. The worker
+  serves a bilingual page with live deploy status and a "Publish now" button, which POSTs
+  with header `X-Publish-Secret`; the worker then runs the deploy workflow via
+  `workflow_dispatch`. Its GitHub token is fine-grained with only Actions read/write on
+  this repo. Heinich doesn't want a paid Notion plan, so no Notion webhook buttons.
+  Setup steps: `notion-hook/README.md`.
 - Without `NOTION_TOKEN` locally the sync is skipped (empty or previous content). In CI a
   missing token fails the build on purpose.
 

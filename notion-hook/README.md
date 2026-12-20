@@ -1,15 +1,17 @@
 # Notion "Publish website" button
 
-Lets Karina publish her Notion edits right away, from a button in Notion,
-instead of waiting for the hourly rebuild.
+Lets Karina publish her Notion edits right away instead of waiting for the
+hourly rebuild. Works with **free Notion**: the Notion page holds a plain link
+to a small "Publish website" page with a button and the live status.
 
 ```
-Notion button ──POST + X-Publish-Secret──▶ Cloudflare Worker ──"Run workflow"──▶ GitHub Actions deploy
+Notion link ─▶ Publish page (Cloudflare Worker) ─button─▶ GitHub "Run workflow" on deploy.yml
 ```
 
-Notion's webhook can't send the body GitHub expects, so `worker.mjs` (a
-Cloudflare Worker, free plan is plenty) relays it. Opening the worker's URL in
-a browser shows the status of the latest publish.
+`worker.mjs` is a Cloudflare Worker (free plan is plenty). The link looks like
+`https://karina-site-publish.<you>.workers.dev/#key=<HOOK_SECRET>`. The key is in
+the `#` part, which browsers never send to servers and link previews never see;
+the page only sends it when the button is pressed.
 
 ## One-time setup
 
@@ -34,28 +36,26 @@ openssl rand -hex 24                     # copy this: it's the button's password
 npx wrangler secret put HOOK_SECRET      # paste that value
 ```
 
-Open the printed URL in a browser: you should see "Website status: Published".
+Open the printed URL in a browser: you should see the publish page with "Published ✓".
 
-### 3. Add the button in Notion
+### 3. Add the link in Notion
 
-Webhook buttons need a paid Notion plan (Plus or above) on the workspace that
-holds "Karina's website".
+1. On the **Karina's website** page, add a link (or `/bookmark`) titled
+   **Publish website**, pointing to
+   `https://karina-site-publish.<you>.workers.dev/#key=<HOOK_SECRET>`.
+2. Open it, press **Publish now**: the status goes "Publishing now…" and then
+   "Published ✓" after about two minutes.
 
-1. On the **Karina's website** page, type `/button`.
-2. Name it **Publish website**.
-3. Action: **Send webhook**. URL: the worker URL from step 2.
-4. **Add custom header**: key `X-Publish-Secret`, value: the `HOOK_SECRET` from step 2.
-5. Below the button, add a link to the worker URL titled **Check website status**.
-
-Press the button, then open the status link: it shows "Publishing now…" and
-then "Published" after about two minutes.
+Opened without the `#key=…` part, the page only shows the status.
 
 ## Notes
 
-- Anyone who can edit that Notion page can see the header value. That only
-  lets them start a rebuild, which is harmless.
-- If GitHub refuses (expired token, wrong permission), the worker answers 502 and
-  Notion pauses the button with a warning icon. Renew the token with
-  `npx wrangler secret put GITHUB_TOKEN`, then resume the button in Notion.
+- Anyone who can see that Notion page can see the key. It only lets them start
+  a rebuild, which is harmless. To change it: `npx wrangler secret put HOOK_SECRET`
+  and update the link.
+- If GitHub refuses (expired token, wrong permission), the page says publishing
+  failed. Renew the token with `npx wrangler secret put GITHUB_TOKEN`.
+- On a paid Notion plan, a "Send webhook" button can POST to the same URL with
+  header `X-Publish-Secret` instead of using the link.
 - Pressing several times is fine: GitHub keeps only the newest waiting build.
 - Tests: `npm test` at the repo root runs `worker.test.mjs` too.

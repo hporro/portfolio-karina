@@ -47,16 +47,32 @@ test('GitHub failure gives 502', async () => {
   assert.equal((await worker.fetch(post('s3cret'), env)).status, 502);
 });
 
-test('GET shows the latest run status', async () => {
+test('GET /status reports the latest run', async () => {
   reply = () =>
     Response.json({
       workflow_runs: [{ status: 'completed', conclusion: 'success', updated_at: '2026-12-20T16:00:00Z' }],
     });
+  const res = await worker.fetch(new Request('https://hook.test/status'), env);
+  assert.deepEqual(await res.json(), { state: 'published', updatedAt: '2026-12-20T16:00:00Z' });
+  assert.match(calls[0].url, /actions\/workflows\/deploy\.yml\/runs/);
+});
+
+test('GET /status maps running and GitHub errors', async () => {
+  reply = () => Response.json({ workflow_runs: [{ status: 'in_progress', conclusion: null }] });
+  assert.equal((await (await worker.fetch(new Request('https://hook.test/status'), env)).json()).state, 'running');
+  reply = () => new Response('nope', { status: 500 });
+  assert.equal((await (await worker.fetch(new Request('https://hook.test/status'), env)).json()).state, 'unknown');
+});
+
+test('GET / serves the publish page without the secret in it', async () => {
   const res = await worker.fetch(new Request('https://hook.test/'), env);
   const html = await res.text();
-  assert.match(html, /Published/);
+  assert.match(res.headers.get('content-type'), /text\/html/);
+  assert.match(html, /Publish now/);
   assert.match(html, /example\.org/);
-  assert.match(calls[0].url, /actions\/workflows\/deploy\.yml\/runs/);
+  assert.doesNotMatch(html, /s3cret/);
+  assert.equal(calls.length, 0);
+  assert.equal((await worker.fetch(new Request('https://hook.test/other'), env)).status, 404);
 });
 
 test('other methods are refused', async () => {
