@@ -31,3 +31,8 @@ Pull requests run `.github/workflows/ci.yml` (type check and build).
 
 Set `SITE_URL` and `BASE_PATH` (e.g. `https://example.com` and `/`) in the deploy
 workflow's `env`, and add the domain under Settings → Pages.
+
+## Credits
+
+Country flags in `src/assets/flags/` are from [flag-icons](https://github.com/lipis/flag-icons) (MIT).
+Fonts: Inter and Newsreader via Fontsource (SIL Open Font License).

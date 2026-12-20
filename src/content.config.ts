@@ -16,11 +16,33 @@ const pages = defineCollection({
       section: z.string(),
       lang,
       order: z.number(),
+      eyebrow: z.string().default(''),
       subtitle: z.string().default(''),
       image: image().nullable().default(null),
       imageAlt: z.string().default(''),
       buttonLabel: z.string().default(''),
       buttonLink: z.string().default(''),
+      button2Label: z.string().default(''),
+      button2Link: z.string().default(''),
+    }),
+});
+
+const items = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: `${base}/items` }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string(),
+      section: z.string(),
+      lang,
+      order: z.number(),
+      group: z.string().default(''),
+      meta: z.string().default(''),
+      text: z.string().default(''),
+      link: z.string().default(''),
+      flags: z.array(z.string()).default([]),
+      highlight: z.boolean().default(false),
+      image: image().nullable().default(null),
+      imageAlt: z.string().default(''),
     }),
 });
 
@@ -64,7 +86,8 @@ const settings = defineCollection({
     en: z.string().default(''),
     es: z.string().default(''),
     fr: z.string().default(''),
+    file: z.string().nullable().default(null),
   }),
 });
 
-export const collections = { pages, blog, photos, settings };
+export const collections = { pages, items, blog, photos, settings };

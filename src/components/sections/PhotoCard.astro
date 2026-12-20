@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import type { CollectionEntry } from 'astro:content';
+import type { Locale } from '../../i18n/config';
+import type { Translate } from '../../i18n/t';
+
+interface Props {
+  entry: CollectionEntry<'photos'>;
+  lang: Locale;
+  t: Translate;
+}
+const { entry, lang, t } = Astro.props;
+const d = entry.data;
+const cover = d.images[0];
+const meta = [d.location, d.date.getUTCFullYear()].filter(Boolean).join(' · ');
+---
+<a class="photo-card" href={getRelativeLocaleUrl(lang, `photography/${d.slug}/`)}>
+  {cover ? (
+    <Image src={cover.src} alt={cover.alt} widths={[400, 800]} sizes="(min-width: 900px) 360px, 100vw" />
+  ) : (
+    <div class="photo-card__ph" aria-hidden="true"></div>
+  )}
+  <p class="photo-card__meta">{meta}</p>
+  <h3 class="photo-card__title" lang={d.lang}>{d.title}</h3>
+  {d.description && <p class="photo-card__text" lang={d.lang}>{d.description}</p>}
+  <span class="photo-card__more">{t('button.view_series')}</span>
+</a>
+
+<style>
+  .photo-card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    text-decoration: none;
+    color: var(--on-dark);
+  }
+  .photo-card :global(img),
+  .photo-card__ph {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 12px;
+    background: var(--green-2);
+  }
+  .photo-card__meta {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--peach);
+  }
+  .photo-card__title {
+    font-family: var(--serif);
+    font-weight: 500;
+    font-size: 24px;
+    color: #fff;
+  }
+  .photo-card__text {
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--on-dark-2);
+  }
+  .photo-card__more {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .photo-card:hover .photo-card__more {
+    color: var(--peach);
+  }
+</style>

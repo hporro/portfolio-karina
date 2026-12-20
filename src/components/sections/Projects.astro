@@ -1,0 +1,52 @@
+---
+import SectionHead from './SectionHead.astro';
+import { getItems } from '../../lib/content';
+import type { SectionProps } from './types';
+
+type Props = SectionProps;
+const { section, lang } = Astro.props;
+const items = await getItems(lang, 'projects');
+// Group cards under their thread heading, keeping the order of first appearance.
+const groups = new Map<string, typeof items>();
+for (const item of items) groups.set(item.data.group, [...(groups.get(item.data.group) ?? []), item]);
+---
+<section id="projects" class="band--sand">
+  <div class="wrap projects">
+    <SectionHead data={section.data} lang={lang} />
+    {[...groups].map(([group, cards]) => (
+      <div class="projects__group">
+        {group && <h3 class="projects__thread">{group}</h3>}
+        <div class="grid">
+          {cards.map(({ data }) => {
+            const Tag = data.link ? 'a' : 'article';
+            return (
+              <Tag class="card" href={data.link || undefined}>
+                {data.meta && <p class="card__meta">{data.meta}</p>}
+                <h4 class="card__title">{data.title}</h4>
+                {data.text && <p class="card__text">{data.text}</p>}
+              </Tag>
+            );
+          })}
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .projects {
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+  }
+  .projects__group {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .projects__thread {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--green);
+  }
+</style>

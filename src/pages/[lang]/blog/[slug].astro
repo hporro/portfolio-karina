@@ -1,0 +1,84 @@
+---
+import { Image } from 'astro:assets';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import { locales, type Locale } from '../../../i18n/config';
+import { useTranslations } from '../../../i18n/t';
+import { formatDate, getLocalized, readingMinutes } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const perLang = await Promise.all(locales.map(async (lang) => [lang, await getLocalized('blog', lang)] as const));
+  return perLang.flatMap(([lang, list]) =>
+    list.map(({ entry, fallback }) => {
+      // This post's address in every language, so the language switcher keeps you on it.
+      const paths = Object.fromEntries(
+        perLang.map(([l, other]) => {
+          const match = other.find((o) => o.entry.data.translationKey === entry.data.translationKey);
+          return [l, match ? `blog/${match.entry.data.slug}/` : 'blog/'];
+        }),
+      );
+      return { params: { lang, slug: entry.data.slug }, props: { entry, fallback, paths } };
+    }),
+  );
+}
+
+const { entry, fallback, paths } = Astro.props;
+const lang = Astro.params.lang as Locale;
+const t = await useTranslations(lang);
+const d = entry.data;
+const { Content } = await render(entry);
+---
+<Base lang={lang} title={d.title} description={d.summary} paths={paths}>
+  <article>
+    <PageHeader
+      lang={lang}
+      t={t}
+      title={d.title}
+      lead={d.summary}
+      back={{ href: getRelativeLocaleUrl(lang, 'blog/'), label: `← ${t('nav.blog')}` }}
+    >
+      <p class="post-meta">
+        {d.tags.map((tag) => <span class="tag">{tag}</span>)}
+        <span>{formatDate(d.date, lang)} · {readingMinutes(entry.body)} {t('label.min_read')}</span>
+      </p>
+      {fallback && <p class="notice">{t('notice.translation_missing')}</p>}
+    </PageHeader>
+    {d.cover && (
+      <div class="wrap post-cover">
+        <Image src={d.cover} alt={d.coverAlt} widths={[720, 1200]} sizes="(min-width: 1200px) 1136px, 100vw" />
+      </div>
+    )}
+    <div class="wrap post-body">
+      <div class="prose" lang={d.lang}><Content /></div>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .post-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .post-cover {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .post-cover :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--radius);
+  }
+  .post-body {
+    padding-top: 48px;
+  }
+  .post-body .prose {
+    max-width: 720px;
+  }
+</style>

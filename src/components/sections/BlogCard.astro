@@ -1,0 +1,41 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import type { CollectionEntry } from 'astro:content';
+import type { Locale } from '../../i18n/config';
+import type { Translate } from '../../i18n/t';
+import { formatDate, readingMinutes } from '../../lib/content';
+
+interface Props {
+  entry: CollectionEntry<'blog'>;
+  lang: Locale;
+  t: Translate;
+}
+const { entry, lang, t } = Astro.props;
+const d = entry.data;
+---
+<a class="card blog-card" href={getRelativeLocaleUrl(lang, `blog/${d.slug}/`)}>
+  <div class="blog-card__meta">
+    {d.tags.map((tag) => <span class="tag">{tag}</span>)}
+    <span>{formatDate(d.date, lang)} · {readingMinutes(entry.body)} {t('label.min_read')}</span>
+  </div>
+  <h3 class="card__title" lang={d.lang}>{d.title}</h3>
+  {d.summary && <p class="card__text" lang={d.lang}>{d.summary}</p>}
+  <span class="blog-card__more">{t('button.read_post')}</span>
+</a>
+
+<style>
+  .blog-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .blog-card__more {
+    margin-top: auto;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--rust);
+  }
+</style>

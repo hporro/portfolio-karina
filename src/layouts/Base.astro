@@ -1,25 +1,26 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
-import { locales, localeNames, type Locale } from '../i18n/config';
+import '../styles/global.css';
+import Sidebar from '../components/Sidebar.astro';
+import { locales, type Locale } from '../i18n/config';
 import { useTranslations } from '../i18n/t';
 
 interface Props {
   lang: Locale;
   title?: string;
   description?: string;
+  /** Path after the language prefix (e.g. "blog/"), for hreflang and the language switcher. */
+  path?: string;
+  /** Per-language paths when they differ (e.g. translated blog slugs). */
+  paths?: Partial<Record<Locale, string>>;
+  home?: boolean;
 }
-const { lang, title, description } = Astro.props;
+const { lang, title, description, path = '', paths = {}, home = false } = Astro.props;
+const pathFor = (l: Locale) => paths[l] ?? path;
 const t = await useTranslations(lang);
 const siteTitle = t('site.title');
 const pageTitle = title && title !== siteTitle ? `${title} · ${siteTitle}` : siteTitle;
-
-const nav = [
-  { key: 'nav.home', path: '' },
-  { key: 'nav.about', path: 'about/' },
-  { key: 'nav.blog', path: 'blog/' },
-  { key: 'nav.photography', path: 'photography/' },
-  { key: 'nav.contact', path: 'contact/' },
-];
+const avatar = t.file('site.avatar');
 ---
 <!doctype html>
 <html lang={lang}>
@@ -27,34 +28,37 @@ const nav = [
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{pageTitle}</title>
-    <meta name="description" content={description ?? t('site.description')} />
+    <meta name="description" content={description || t('site.description')} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description || t('site.description')} />
+    <meta property="og:locale" content={lang} />
+    {avatar && <link rel="icon" href={avatar} />}
+    <link rel="canonical" href={new URL(getRelativeLocaleUrl(lang, pathFor(lang)), Astro.site)} />
     {locales.map((l) => (
-      <link rel="alternate" hreflang={l} href={new URL(getRelativeLocaleUrl(l), Astro.site)} />
+      <link rel="alternate" hreflang={l} href={new URL(getRelativeLocaleUrl(l, pathFor(l)), Astro.site)} />
     ))}
   </head>
   <body>
-    <header>
-      <a href={getRelativeLocaleUrl(lang)}>{siteTitle}</a>
-      <nav aria-label="Main">
-        <ul>
-          {nav.map((item) => (
-            <li><a href={getRelativeLocaleUrl(lang, item.path)}>{t(item.key)}</a></li>
-          ))}
-        </ul>
-      </nav>
-      <nav aria-label="Language">
-        {locales.map((l) => (
-          <a href={getRelativeLocaleUrl(l)} aria-current={l === lang ? 'page' : undefined} lang={l}>
-            {localeNames[l]}
-          </a>
-        ))}
-      </nav>
-    </header>
-    <main>
-      <slot />
-    </main>
-    <footer>
-      <p>{t('footer.copyright')}</p>
-    </footer>
+    <a class="skip-link" href="#main">{t('nav.skip')}</a>
+    <div class="shell">
+      <Sidebar lang={lang} t={t} paths={Object.fromEntries(locales.map((l) => [l, pathFor(l)]))} home={home} />
+      <main id="main" class="content">
+        <slot />
+        <footer class="footer band--dark">
+          <div class="footer__inner">{t('footer.copyright')}</div>
+        </footer>
+      </main>
+    </div>
   </body>
 </html>
+
+<style>
+  .footer__inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 24px 32px;
+    border-top: 1px solid #3c5848;
+    font-size: 13px;
+    color: #b5c4b0;
+  }
+</style>

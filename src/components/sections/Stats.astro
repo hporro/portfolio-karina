@@ -1,0 +1,45 @@
+---
+import Flags from '../Flags.astro';
+import { getItems } from '../../lib/content';
+import type { SectionProps } from './types';
+
+type Props = SectionProps;
+const { section, lang } = Astro.props;
+const items = await getItems(lang, 'stats');
+---
+<section class="band--dark" aria-labelledby="stats-title">
+  <h2 id="stats-title" class="visually-hidden">{section.data.title}</h2>
+  <ul class="stats">
+    {items.map(({ data }) => (
+      <li>
+        <p class="stats__value">{data.title}</p>
+        <p class="stats__label">{data.text}</p>
+        {data.flags.length > 0 && <div class="stats__flags"><Flags codes={data.flags} /></div>}
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .stats {
+    list-style: none;
+    margin: 0 auto;
+    max-width: 1200px;
+    padding: 28px 32px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+    gap: 24px;
+  }
+  .stats__value {
+    font-family: var(--serif);
+    font-size: 32px;
+  }
+  .stats__label {
+    margin-top: 4px;
+    font-size: 14px;
+    color: var(--on-dark-2);
+  }
+  .stats__flags {
+    margin-top: 8px;
+  }
+</style>

@@ -25,20 +25,32 @@ antimicrobial resistance, science communication).
 ## Content model (Notion)
 
 All content lives under one Notion page, **"Karina's website"** (in hporro's workspace,
-shared with Karina), with four databases. Property names below are exact; the code
+shared with Karina), with five databases. Property names below are exact; the code
 depends on them. Translations are separate entries: same **Translation key**,
 different **Language**. Only `Status = Published` entries are built.
 
-- **Pages**: sections of fixed pages. One entry per section per language.
-  `Title` (title), `Page` (home/about/contact), `Section` (hero/intro/highlights/
-  research/experience/education/contact; decides the layout component), `Language`
-  (en/es/fr), `Order` (number), `Status` (Draft/Published), `Subtitle`, `Image` (files),
-  `Image alt text`, `Button label`, `Button link`. Page body = section text.
-- **Site settings**: UI strings and settings. `Key` (title, e.g. `nav.home`,
-  `site.description`; the code looks these up, never rename), `Group`, `EN`, `ES`, `FR`,
-  `Notes`. Current keys: site.title, site.description, nav.home, nav.about, nav.blog,
-  nav.photography, nav.contact, button.read_more, notice.translation_missing,
-  footer.copyright, social.linkedin.
+- **Pages**: homepage sections, one entry per section per language. `Title` (heading),
+  `Page` (home), `Section` (hero/stats/about/skills/projects/leadership/fieldwork/
+  photography/outputs/blog/contact; picks the component in `src/components/sections/`),
+  `Language` (en/es/fr), `Order` (position on the page), `Status`, `Eyebrow` (small label),
+  `Subtitle` (lead paragraph), `Image`, `Image alt text`, `Button label`/`Button link`,
+  `Button 2 label`/`Button 2 link`. Page body = longer text (used by "about").
+  Links: `#anchor`, full URL, `mailto:`, or a path like `blog/` (made relative to the
+  current language). Hero button 2 falls back to the `site.cv` file.
+- **Items**: repeated things inside sections, one entry per item per language. `Title`,
+  `Section` (stats/skills/languages/training/projects/leadership/fieldwork/film/outputs),
+  `Group` (project thread heading), `Meta` (small line), `Text` (skills: one per line),
+  `Link`, `Flags` (pe/ec/be/es/fr/gb/br; SVGs in `src/assets/flags/`), `Highlight`
+  (current place in the timeline), `Image`, `Image alt text`, `Language`, `Order`, `Status`.
+- **Site settings**: UI strings and settings. `Key` (title, e.g. `nav.home`; the code
+  looks these up, never rename), `Group`, `EN`, `ES`, `FR`, `Notes`, `File` (downloaded
+  to `public/notion-files/`; used by `site.avatar` and `site.cv`). Keys used: site.title,
+  site.tagline, site.description, site.avatar, site.cv, social.email, social.linkedin,
+  nav.* (home, about, projects, leadership, fieldwork, photography, writing, blog,
+  contact, language, skip), link.email, link.linkedin, button.read_post,
+  button.view_series, button.watch_film, button.back_home, label.featured_film,
+  label.min_read, label.languages, label.training, label.no_posts, label.no_photos,
+  notice.translation_missing, footer.copyright.
 - **Blog**: `Title`, `Slug`, `Language`, `Translation key`, `Date`, `Status`, `Summary`,
   `Cover` (files), `Cover alt text`, `Tags` (multi-select). Page body = post.
 - **Photography**: `Title`, `Slug`, `Language`, `Translation key`, `Date`, `Location`,
@@ -61,7 +73,11 @@ Notes:
   `src/content/notion/` (git-ignored) and downloads every image into
   `src/content/notion/assets/`, so Astro optimises them and nothing hotlinks Notion.
 - `scripts/notion-to-md.mjs` converts Notion blocks to Markdown (unit-tested, `npm test`).
-- `src/content.config.ts` defines the `pages`, `blog`, `photos` and `settings` collections.
+- `src/content.config.ts` defines the `pages`, `items`, `blog`, `photos` and `settings`
+  collections; `src/lib/content.ts` has the query helpers (incl. translation fallback).
+- Site structure: `/[lang]/` (single-page homepage with sticky sidebar nav, as in the
+  mockup), `/[lang]/blog/`, `/[lang]/blog/[slug]/`, `/[lang]/photography/`,
+  `/[lang]/photography/[slug]/`. Styles: `src/styles/global.css` + scoped component styles.
 - `src/i18n/t.ts` gives `useTranslations(lang)` -> `t('nav.home')` for Site settings
   labels; it falls back to English, then to the key itself.
 - Rebuilds: on push to `main`, hourly schedule, the manual "Run workflow" button, and

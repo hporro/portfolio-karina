@@ -1,0 +1,61 @@
+---
+import { getItems } from '../../lib/content';
+import type { SectionProps } from './types';
+
+type Props = SectionProps;
+const { section, lang } = Astro.props;
+const items = await getItems(lang, 'outputs');
+const d = section.data;
+---
+<section id="outputs" class="band--white">
+  <div class="wrap split">
+    <div>
+      {d.eyebrow && <p class="eyebrow">{d.eyebrow}</p>}
+      <h2 class="h2">{d.title}</h2>
+    </div>
+    <ul class="outputs">
+      {items.map(({ data }) => {
+        const Tag = data.link ? 'a' : 'div';
+        return (
+          <li>
+            <Tag class="outputs__row" href={data.link || undefined}>
+              <span class="outputs__title">{data.title}</span>
+              <span class="outputs__meta">{data.meta}</span>
+            </Tag>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .outputs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .outputs__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding: 20px 0;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+  .outputs__title {
+    font-size: 17px;
+    color: var(--ink);
+    flex: 1 1 360px;
+  }
+  a.outputs__row:hover .outputs__title {
+    color: var(--rust);
+  }
+  .outputs__meta {
+    font-size: 14px;
+    color: var(--muted);
+  }
+</style>

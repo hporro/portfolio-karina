@@ -1,0 +1,93 @@
+---
+import { Image } from 'astro:assets';
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import { locales, type Locale } from '../../../i18n/config';
+import { useTranslations } from '../../../i18n/t';
+import { formatDate, getLocalized } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const perLang = await Promise.all(locales.map(async (lang) => [lang, await getLocalized('photos', lang)] as const));
+  return perLang.flatMap(([lang, list]) =>
+    list.map(({ entry, fallback }) => {
+      const paths = Object.fromEntries(
+        perLang.map(([l, other]) => {
+          const match = other.find((o) => o.entry.data.translationKey === entry.data.translationKey);
+          return [l, match ? `photography/${match.entry.data.slug}/` : 'photography/'];
+        }),
+      );
+      return { params: { lang, slug: entry.data.slug }, props: { entry, fallback, paths } };
+    }),
+  );
+}
+
+const { entry, fallback, paths } = Astro.props;
+const lang = Astro.params.lang as Locale;
+const t = await useTranslations(lang);
+const d = entry.data;
+const { Content } = await render(entry);
+const meta = [d.location, formatDate(d.date, lang)].filter(Boolean).join(' · ');
+---
+<Base lang={lang} title={d.title} description={d.description} paths={paths}>
+  <article>
+    <PageHeader
+      lang={lang}
+      t={t}
+      eyebrow={meta}
+      title={d.title}
+      lead={d.description}
+      back={{ href: getRelativeLocaleUrl(lang, 'photography/'), label: `← ${t('nav.photography')}` }}
+    >
+      {fallback && <p class="notice">{t('notice.translation_missing')}</p>}
+    </PageHeader>
+    {entry.body?.trim() && (
+      <div class="wrap story">
+        <div class="prose" lang={d.lang}><Content /></div>
+      </div>
+    )}
+    <section class="band--dark">
+      <ul class="wrap gallery">
+        {d.images.map((img) => (
+          <li>
+            <figure>
+              <Image src={img.src} alt={img.alt} widths={[600, 1200, 1800]} sizes="(min-width: 1200px) 1136px, 100vw" />
+              {img.alt && <figcaption>{img.alt}</figcaption>}
+            </figure>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </article>
+</Base>
+
+<style>
+  .story {
+    padding-top: 0;
+    padding-bottom: 56px;
+  }
+  .story .prose {
+    max-width: 720px;
+  }
+  .gallery {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+  figure {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  figure :global(img) {
+    width: 100%;
+    border-radius: 12px;
+  }
+  figcaption {
+    font-size: 14px;
+    color: var(--on-dark-2);
+  }
+</style>

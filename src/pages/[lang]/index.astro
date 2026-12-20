@@ -1,27 +1,46 @@
 ---
-import { getCollection, render } from 'astro:content';
-import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
+import Hero from '../../components/sections/Hero.astro';
+import Stats from '../../components/sections/Stats.astro';
+import About from '../../components/sections/About.astro';
+import Skills from '../../components/sections/Skills.astro';
+import Projects from '../../components/sections/Projects.astro';
+import Leadership from '../../components/sections/Leadership.astro';
+import Fieldwork from '../../components/sections/Fieldwork.astro';
+import Photography from '../../components/sections/Photography.astro';
+import Outputs from '../../components/sections/Outputs.astro';
+import Blog from '../../components/sections/Blog.astro';
+import Contact from '../../components/sections/Contact.astro';
 import { locales, type Locale } from '../../i18n/config';
+import { useTranslations } from '../../i18n/t';
+import { getSections } from '../../lib/content';
 
 export function getStaticPaths() {
   return locales.map((lang) => ({ params: { lang } }));
 }
 
+// Notion "Section" value -> layout component. Order comes from Notion.
+const layouts = {
+  hero: Hero,
+  stats: Stats,
+  about: About,
+  skills: Skills,
+  projects: Projects,
+  leadership: Leadership,
+  fieldwork: Fieldwork,
+  photography: Photography,
+  outputs: Outputs,
+  blog: Blog,
+  contact: Contact,
+} as const;
+
 const lang = Astro.params.lang as Locale;
-const sections = (await getCollection('pages', (e) => e.data.page === 'home' && e.data.lang === lang)).sort(
-  (a, b) => a.data.order - b.data.order,
-);
-const rendered = await Promise.all(sections.map(async (s) => ({ ...s, Content: (await render(s)).Content })));
+const t = await useTranslations(lang);
+const sections = await getSections(lang);
 ---
-<Base lang={lang}>
-  {rendered.map(({ data, Content }) => (
-    <section class={`section section--${data.section}`}>
-      {data.section === 'hero' ? <h1>{data.title}</h1> : <h2>{data.title}</h2>}
-      {data.subtitle && <p class="subtitle">{data.subtitle}</p>}
-      {data.image && <Image src={data.image} alt={data.imageAlt} />}
-      <Content />
-      {data.buttonLabel && data.buttonLink && <a class="button" href={data.buttonLink}>{data.buttonLabel}</a>}
-    </section>
-  ))}
+<Base lang={lang} home>
+  {sections.map((section) => {
+    const Layout = layouts[section.data.section as keyof typeof layouts];
+    return Layout ? <Layout section={section} lang={lang} t={t} /> : null;
+  })}
 </Base>

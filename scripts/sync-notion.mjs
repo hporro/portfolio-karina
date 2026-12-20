@@ -12,12 +12,12 @@ import { existsSync } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { Client, collectAllDataSourceRows, collectPaginatedAPI } from '@notionhq/client';
-import { dataSources, outDir } from '../notion.config.mjs';
+import { dataSources, outDir, publicFilesDir } from '../notion.config.mjs';
 import { blocksToMd, plainText } from './notion-to-md.mjs';
 
 const LOCALES = ['en', 'es', 'fr'];
 const ASSETS = path.join(outDir, 'assets');
-const COLLECTIONS = ['pages', 'blog', 'photos'];
+const COLLECTIONS = ['pages', 'blog', 'photos', 'items'];
 
 try {
   process.loadEnvFile?.('.env');
@@ -80,14 +80,21 @@ const slugify = (s) =>
 
 const EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif', 'image/avif': '.avif', 'image/svg+xml': '.svg' };
 
-/** Download an image once; return its path relative to `fromDir`. */
-async function saveImage(url, key, fromDir) {
+/** Download a file into `destDir`; return its file name. */
+async function download(url, key, destDir) {
   const res = await fetch(url);
-  if (!res.ok) throw new Error(`[notion] image download failed (${res.status}) for ${key}`);
+  if (!res.ok) throw new Error(`[notion] download failed (${res.status}) for ${key}`);
   const type = (res.headers.get('content-type') ?? '').split(';')[0];
-  const ext = EXT[type] ?? (path.extname(new URL(url).pathname).toLowerCase() || '.jpg');
+  const ext = path.extname(new URL(url).pathname).toLowerCase() || EXT[type] || '.bin';
   const name = createHash('sha1').update(key).digest('hex').slice(0, 16) + ext;
-  await writeFile(path.join(ASSETS, name), Buffer.from(await res.arrayBuffer()));
+  await mkdir(destDir, { recursive: true });
+  await writeFile(path.join(destDir, name), Buffer.from(await res.arrayBuffer()));
+  return name;
+}
+
+/** Download an image into the assets folder; return its path relative to `fromDir`. */
+async function saveImage(url, key, fromDir) {
+  const name = await download(url, key, ASSETS);
   return path.relative(fromDir, path.join(ASSETS, name)).split(path.sep).join('/');
 }
 
@@ -131,15 +138,21 @@ async function writeMd(file, frontmatter, body) {
 
 async function syncSettings() {
   const rows = await collectAllDataSourceRows(notion, { data_source_id: dataSources.settings });
-  const settings = rows
-    .map((p) => ({
-      id: text(p, 'Key'),
+  const settings = [];
+  for (const p of rows) {
+    const id = text(p, 'Key');
+    if (!id) continue;
+    const fileUrl = files(p, 'File')[0];
+    settings.push({
+      id,
       group: select(p, 'Group'),
       en: text(p, 'EN'),
       es: text(p, 'ES'),
       fr: text(p, 'FR'),
-    }))
-    .filter((s) => s.id);
+      // Path under public/, e.g. "notion-files/ab12.pdf"; the site adds its base URL.
+      file: fileUrl ? `notion-files/${await download(fileUrl, `${p.id}:File`, publicFilesDir)}` : null,
+    });
+  }
   await writeFile(path.join(outDir, 'settings.json'), JSON.stringify(settings, null, 2) + '\n');
   return settings.length;
 }
@@ -162,11 +175,14 @@ async function syncPages() {
         section,
         lang,
         order,
+        eyebrow: text(p, 'Eyebrow'),
         subtitle: text(p, 'Subtitle'),
         image: image ? await saveImage(image, `${p.id}:Image`, dir) : null,
         imageAlt: text(p, 'Image alt text'),
         buttonLabel: text(p, 'Button label'),
         buttonLink: text(p, 'Button link'),
+        button2Label: text(p, 'Button 2 label'),
+        button2Link: text(p, 'Button 2 link'),
       },
       await pageBody(p, dir),
     );
@@ -236,9 +252,49 @@ async function syncPhotos() {
   return rows.length;
 }
 
+async function syncItems() {
+  const rows = await published(dataSources.items);
+  for (const p of rows) {
+    const lang = select(p, 'Language');
+    if (!checkLocale('Items entry', p, lang)) continue;
+    const section = select(p, 'Section');
+    const order = number(p, 'Order');
+    const dir = path.join(outDir, 'items', lang);
+    const image = files(p, 'Image')[0];
+    await writeMd(
+      path.join(dir, `${section}-${String(order).padStart(3, '0')}-${p.id.replace(/-/g, '').slice(-8)}.md`),
+      {
+        title: text(p, 'Title'),
+        section,
+        lang,
+        order,
+        group: text(p, 'Group'),
+        meta: text(p, 'Meta'),
+        text: text(p, 'Text'),
+        link: text(p, 'Link'),
+        flags: multi(p, 'Flags'),
+        highlight: checkbox(p, 'Highlight'),
+        image: image ? await saveImage(image, `${p.id}:Image`, dir) : null,
+        imageAlt: text(p, 'Image alt text'),
+      },
+      '',
+    );
+  }
+  return rows.length;
+}
+
 // ---------- run ----------
 
 await rm(outDir, { recursive: true, force: true });
+await rm(publicFilesDir, { recursive: true, force: true });
 await writeEmpty();
-const [settings, pages, blog, photos] = await Promise.all([syncSettings(), syncPages(), syncBlog(), syncPhotos()]);
-console.log(`[notion] synced ${settings} settings, ${pages} page sections, ${blog} blog posts, ${photos} photo works.`);
+const [settings, pages, items, blog, photos] = await Promise.all([
+  syncSettings(),
+  syncPages(),
+  syncItems(),
+  syncBlog(),
+  syncPhotos(),
+]);
+console.log(
+  `[notion] synced ${settings} settings, ${pages} page sections, ${items} items, ${blog} blog posts, ${photos} photo works.`,
+);

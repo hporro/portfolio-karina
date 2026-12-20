@@ -1,0 +1,77 @@
+---
+import Flags from '../Flags.astro';
+import { getItems } from '../../lib/content';
+import type { SectionProps } from './types';
+
+type Props = SectionProps;
+const { section, lang } = Astro.props;
+const items = await getItems(lang, 'fieldwork');
+const d = section.data;
+---
+<section id="fieldwork" class="wrap fieldwork">
+  <div class="section-head">
+    {d.eyebrow && <p class="eyebrow">{d.eyebrow}</p>}
+    <h2 class="h2">{d.title}</h2>
+  </div>
+  <ol class="timeline">
+    {items.map(({ data }) => (
+      <li class:list={{ current: data.highlight }}>
+        <span class="timeline__dot" aria-hidden="true"></span>
+        <div class="timeline__when"><Flags codes={data.flags} small /><span>{data.meta}</span></div>
+        <p class="timeline__place">{data.title}</p>
+        <p class="timeline__what">{data.text}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<style>
+  .fieldwork {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+  }
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    border-top: 2px solid var(--green);
+  }
+  .timeline li {
+    padding: 20px 20px 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .timeline__dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--rust);
+    margin-top: -27px;
+  }
+  .current .timeline__dot {
+    background: var(--green);
+  }
+  .timeline__when {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .timeline__place {
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--green);
+  }
+  .timeline__what {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--body-2);
+  }
+</style>

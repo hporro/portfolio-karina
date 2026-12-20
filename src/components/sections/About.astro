@@ -1,0 +1,23 @@
+---
+import { render } from 'astro:content';
+import type { SectionProps } from './types';
+
+type Props = SectionProps;
+const { section } = Astro.props;
+const { Content } = await render(section);
+---
+<section id="about" class="wrap about">
+  <div class="split">
+    <div>
+      {section.data.eyebrow && <p class="eyebrow">{section.data.eyebrow}</p>}
+      <h2 class="h2">{section.data.title}</h2>
+    </div>
+    <div class="prose"><Content /></div>
+  </div>
+</section>
+
+<style>
+  .about {
+    padding-bottom: 56px;
+  }
+</style>

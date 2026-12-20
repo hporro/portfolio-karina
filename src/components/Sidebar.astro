@@ -1,0 +1,203 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import { locales, type Locale } from '../i18n/config';
+import type { Translate } from '../i18n/t';
+import { homeAnchor } from '../lib/links';
+
+interface Props {
+  lang: Locale;
+  t: Translate;
+  /** Path of the current page in each language (without the language prefix), for the language switcher. */
+  paths: Record<string, string>;
+  /** On the homepage, nav links are in-page anchors and the current section is highlighted. */
+  home: boolean;
+}
+const { lang, t, paths, home } = Astro.props;
+
+const nav = [
+  ['top', 'nav.home'],
+  ['about', 'nav.about'],
+  ['projects', 'nav.projects'],
+  ['leadership', 'nav.leadership'],
+  ['fieldwork', 'nav.fieldwork'],
+  ['photography', 'nav.photography'],
+  ['outputs', 'nav.writing'],
+  ['blog', 'nav.blog'],
+  ['contact', 'nav.contact'],
+] as const;
+
+const avatar = t.file('site.avatar');
+const cv = t.file('site.cv');
+const email = t('social.email');
+---
+<aside class="sidebar">
+  <div class="sidebar__inner">
+    <div class="sidebar__id">
+      {avatar && <img class="sidebar__avatar" src={avatar} alt={t('site.avatar')} width="44" height="44" />}
+      <a class="sidebar__name" href={home ? '#top' : getRelativeLocaleUrl(lang)}>{t('site.title')}</a>
+      <p class="sidebar__tagline">{t('site.tagline')}</p>
+    </div>
+    <nav aria-label={t('site.title')} class="sidebar__nav">
+      {nav.map(([id, key]) => (
+        <a href={home ? `#${id}` : homeAnchor(lang, id)} data-section={id}>{t(key)}</a>
+      ))}
+    </nav>
+    <div class="sidebar__foot">
+      <nav class="lang" aria-label={t('nav.language')}>
+        {locales.map((l) => (
+          <a href={getRelativeLocaleUrl(l, paths[l] ?? '')} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>
+            {l.toUpperCase()}
+          </a>
+        ))}
+      </nav>
+      <div class="sidebar__links">
+        {cv && <a href={cv}>{t('site.cv')}</a>}
+        <a href={t('social.linkedin')} rel="me">{t('link.linkedin')}</a>
+        {email.includes('@') && <a href={`mailto:${email}`}>{t('link.email')}</a>}
+      </div>
+    </div>
+  </div>
+</aside>
+
+{home && (
+  <script>
+    // Highlights the section currently in view (progressive enhancement).
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('.sidebar__nav a[data-section]')];
+    const sections = links
+      .map((a) => document.getElementById(a.dataset.section!))
+      .filter((el): el is HTMLElement => Boolean(el));
+    let frame = 0;
+    function update() {
+      frame = 0;
+      const line = Math.min(160, window.innerHeight * 0.3);
+      let current = sections[0]?.id;
+      for (const s of sections) if (s.getBoundingClientRect().top <= line) current = s.id;
+      for (const a of links) {
+        if (a.dataset.section === current) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      }
+    }
+    const schedule = () => (frame ||= requestAnimationFrame(update));
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    update();
+  </script>
+)}
+
+<style>
+  .sidebar {
+    flex: 1 1 260px;
+    max-width: 300px;
+    min-width: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--line);
+  }
+  .sidebar__inner {
+    padding: 28px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  @media (min-width: 900px) {
+    .sidebar__inner {
+      position: sticky;
+      top: 0;
+      max-height: 100vh;
+      overflow-y: auto;
+    }
+  }
+  @media (max-width: 899px) {
+    .sidebar {
+      max-width: none;
+      flex-basis: 100%;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .sidebar__nav {
+      flex-direction: row !important;
+      flex-wrap: wrap;
+      padding: 0 20px;
+    }
+    .sidebar__nav a {
+      border-left: 0 !important;
+      padding: 4px 10px !important;
+      border-radius: 999px;
+    }
+  }
+  .sidebar__id,
+  .sidebar__foot {
+    padding: 0 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .sidebar__foot {
+    gap: 12px;
+  }
+  .sidebar__avatar {
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    object-fit: cover;
+  }
+  .sidebar__name {
+    font-family: var(--serif);
+    font-size: 24px;
+    line-height: 1.15;
+    text-decoration: none;
+    color: var(--green);
+  }
+  .sidebar__tagline {
+    font-size: 13px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .sidebar__nav {
+    display: flex;
+    flex-direction: column;
+  }
+  .sidebar__nav a {
+    display: flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 4px 16px 4px 24px;
+    line-height: 1.35;
+    text-decoration: none;
+    border-left: 4px solid transparent;
+    color: var(--ink-2);
+    font-size: 14px;
+  }
+  .sidebar__nav a[aria-current] {
+    border-left-color: var(--rust);
+    background: #f2eee5;
+    color: var(--green);
+    font-weight: 600;
+  }
+  .lang {
+    display: flex;
+    width: fit-content;
+    border: 1px solid #c9c3b4;
+    border-radius: 999px;
+    overflow: hidden;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .lang a {
+    padding: 6px 12px;
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: none;
+    color: var(--green);
+  }
+  .lang a[aria-current] {
+    background: var(--green);
+    color: #fff;
+  }
+  .sidebar__links {
+    display: flex;
+    gap: 14px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+</style>

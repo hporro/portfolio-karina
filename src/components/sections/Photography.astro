@@ -1,0 +1,131 @@
+---
+import { Image } from 'astro:assets';
+import SectionHead from './SectionHead.astro';
+import PhotoCard from './PhotoCard.astro';
+import { getItems, getLocalized } from '../../lib/content';
+import type { SectionProps } from './types';
+
+type Props = SectionProps;
+const { section, lang, t } = Astro.props;
+const [films, photos] = await Promise.all([getItems(lang, 'film'), getLocalized('photos', lang)]);
+// Featured works first, at most three on the homepage.
+const shown = [...photos].sort((a, b) => Number(b.entry.data.featured) - Number(a.entry.data.featured)).slice(0, 3);
+---
+<section id="photography" class="band--dark">
+  <div class="wrap photography">
+    <SectionHead data={section.data} lang={lang} row />
+    {films.map(({ data }) => (
+      <a class="film" href={data.link}>
+        <div class="film__media">
+          {data.image && <Image src={data.image} alt={data.imageAlt} widths={[480, 960]} sizes="(min-width: 900px) 600px, 100vw" />}
+          <span class="film__play" aria-hidden="true">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="#1F2A22"><path d="M8 5.5v13l11-6.5z" /></svg>
+          </span>
+          {data.meta && <span class="film__badge">{data.meta}</span>}
+        </div>
+        <div class="film__body">
+          <p class="eyebrow">{t('label.featured_film')}</p>
+          <h3 class="film__title">{data.title}</h3>
+          <p class="film__text">{data.text}</p>
+          <span class="film__more">{t('button.watch_film')}</span>
+        </div>
+      </a>
+    ))}
+    {shown.length > 0 ? (
+      <div class="grid photo-grid">
+        {shown.map(({ entry }) => <PhotoCard entry={entry} lang={lang} t={t} />)}
+      </div>
+    ) : (
+      <p class="empty">{t('label.no_photos')}</p>
+    )}
+  </div>
+</section>
+
+<style>
+  .photography {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+  .film {
+    display: flex;
+    flex-wrap: wrap;
+    text-decoration: none;
+    background: var(--green-2);
+    border-radius: var(--radius);
+    overflow: hidden;
+    color: var(--on-dark);
+  }
+  .film__media {
+    flex: 1 1 420px;
+    min-width: 0;
+    min-height: 280px;
+    background: var(--green-3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .film__media :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .film__play {
+    position: relative;
+    width: 76px;
+    height: 76px;
+    border-radius: 999px;
+    background: var(--peach);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+    transition: transform 0.15s ease;
+  }
+  .film:hover .film__play {
+    transform: scale(1.06);
+  }
+  .film__badge {
+    position: absolute;
+    left: 16px;
+    top: 16px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(22, 41, 31, 0.85);
+    font-size: 13px;
+    color: var(--on-dark);
+  }
+  .film__body {
+    flex: 1 1 360px;
+    min-width: 0;
+    padding: 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    justify-content: center;
+  }
+  .film__title {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 32px;
+    line-height: 1.15;
+    color: #fff;
+  }
+  .film__text {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--on-dark-2);
+  }
+  .film__more {
+    font-size: 15px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .photo-grid {
+    gap: 32px;
+  }
+</style>

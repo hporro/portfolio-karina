@@ -1,0 +1,40 @@
+---
+import { getRelativeLocaleUrl } from 'astro:i18n';
+import type { Locale } from '../i18n/config';
+import type { Translate } from '../i18n/t';
+
+interface Props {
+  lang: Locale;
+  t: Translate;
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  back?: { href: string; label: string };
+}
+const { lang, t, eyebrow, title, lead, back } = Astro.props;
+---
+<header class="page-header wrap">
+  <a class="text-link" href={back?.href ?? getRelativeLocaleUrl(lang)}>{back?.label ?? t('button.back_home')}</a>
+  {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+  <h1 class="page-header__title">{title}</h1>
+  {lead && <p class="lead">{lead}</p>}
+  <slot />
+</header>
+
+<style>
+  .page-header {
+    padding-top: 48px;
+    padding-bottom: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .page-header__title {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 56px);
+    line-height: 1.1;
+    color: var(--green);
+    max-width: 900px;
+  }
+</style>

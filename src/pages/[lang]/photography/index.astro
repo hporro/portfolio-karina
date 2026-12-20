@@ -1,0 +1,35 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import PhotoCard from '../../../components/sections/PhotoCard.astro';
+import { locales, type Locale } from '../../../i18n/config';
+import { useTranslations } from '../../../i18n/t';
+import { getLocalized, getSections } from '../../../lib/content';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const t = await useTranslations(lang);
+const head = (await getSections(lang)).find((s) => s.data.section === 'photography')?.data;
+const works = await getLocalized('photos', lang);
+---
+<Base lang={lang} title={t('nav.photography')} path="photography/">
+  <PageHeader lang={lang} t={t} eyebrow={head?.eyebrow} title={head?.title ?? t('nav.photography')} lead={head?.subtitle} />
+  <section class="band--dark">
+    <div class="wrap">
+      {works.length > 0 ? (
+        <div class="grid works">{works.map(({ entry }) => <PhotoCard entry={entry} lang={lang} t={t} />)}</div>
+      ) : (
+        <p class="empty">{t('label.no_photos')}</p>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .works {
+    gap: 32px;
+  }
+</style>

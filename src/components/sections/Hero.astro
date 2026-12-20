@@ -1,0 +1,75 @@
+---
+import { Image } from 'astro:assets';
+import { resolveLink } from '../../lib/links';
+import type { SectionProps } from './types';
+
+type Props = SectionProps;
+const { section, lang, t } = Astro.props;
+const d = section.data;
+// Second button falls back to the CV file from Site settings ("site.cv").
+const button2Href = d.button2Link ? resolveLink(d.button2Link, lang) : t.file('site.cv');
+---
+<section id="top" class="hero wrap">
+  <div class="hero__text">
+    {d.eyebrow && <p class="eyebrow">{d.eyebrow}</p>}
+    <h1 class="hero__title">{d.title}</h1>
+    {d.subtitle && <p class="hero__lead">{d.subtitle}</p>}
+    <div class="hero__actions">
+      {d.buttonLabel && d.buttonLink && <a class="btn btn--solid" href={resolveLink(d.buttonLink, lang)}>{d.buttonLabel}</a>}
+      {d.button2Label && button2Href && <a class="btn btn--outline" href={button2Href}>{d.button2Label}</a>}
+    </div>
+  </div>
+  {d.image && (
+    <div class="hero__media">
+      <Image src={d.image} alt={d.imageAlt} widths={[420, 840]} sizes="(min-width: 900px) 420px, 100vw" loading="eager" />
+    </div>
+  )}
+</section>
+
+<style>
+  .hero {
+    padding-top: 88px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 64px;
+    align-items: center;
+  }
+  .hero__text {
+    flex: 999 1 560px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .hero__title {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: clamp(38px, 5.2vw, 60px);
+    line-height: 1.08;
+    color: var(--green);
+  }
+  .hero__lead {
+    font-size: 19px;
+    line-height: 1.6;
+    color: var(--body-2);
+    max-width: 620px;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+  .hero__media {
+    flex: 1 1 340px;
+    min-width: 0;
+    max-width: 420px;
+  }
+  .hero__media :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    border-radius: 200px 200px 16px 16px;
+    background: #dce3d6;
+  }
+</style>

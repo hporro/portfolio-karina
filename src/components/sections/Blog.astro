@@ -1,0 +1,30 @@
+---
+import SectionHead from './SectionHead.astro';
+import BlogCard from './BlogCard.astro';
+import { getLocalized } from '../../lib/content';
+import type { SectionProps } from './types';
+
+type Props = SectionProps;
+const { section, lang, t } = Astro.props;
+const posts = (await getLocalized('blog', lang)).slice(0, 3);
+---
+<section id="blog" class="band--sand">
+  <div class="wrap blog">
+    <SectionHead data={section.data} lang={lang} row buttonClass="text-link" />
+    {posts.length > 0 ? (
+      <div class="grid">
+        {posts.map(({ entry }) => <BlogCard entry={entry} lang={lang} t={t} />)}
+      </div>
+    ) : (
+      <p class="empty">{t('label.no_posts')}</p>
+    )}
+  </div>
+</section>
+
+<style>
+  .blog {
+    display: flex;
+    flex-direction: column;
+    gap: 48px;
+  }
+</style>

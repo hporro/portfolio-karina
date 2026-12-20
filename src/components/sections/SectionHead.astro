@@ -1,0 +1,35 @@
+---
+// Eyebrow + heading (+ optional lead and button) used by most homepage sections.
+import type { CollectionEntry } from 'astro:content';
+import type { Locale } from '../../i18n/config';
+import { resolveLink } from '../../lib/links';
+
+interface Props {
+  data: CollectionEntry<'pages'>['data'];
+  lang: Locale;
+  /** Puts the button on the right, as in the photography and blog sections. */
+  row?: boolean;
+  buttonClass?: string;
+}
+const { data, lang, row = false, buttonClass = 'btn btn--outline' } = Astro.props;
+const button = data.buttonLabel && data.buttonLink ? { label: data.buttonLabel, href: resolveLink(data.buttonLink, lang) } : null;
+---
+<div class:list={['section-head', { 'section-head--row': row }]}>
+  {row ? (
+    <>
+      <div>
+        {data.eyebrow && <p class="eyebrow">{data.eyebrow}</p>}
+        <h2 class="h2">{data.title}</h2>
+        {data.subtitle && <p class="lead">{data.subtitle}</p>}
+      </div>
+      {button && <a class={buttonClass} href={button.href}>{button.label}</a>}
+    </>
+  ) : (
+    <>
+      {data.eyebrow && <p class="eyebrow">{data.eyebrow}</p>}
+      <h2 class="h2">{data.title}</h2>
+      {data.subtitle && <p class="lead">{data.subtitle}</p>}
+      {button && <a class={buttonClass} href={button.href}>{button.label}</a>}
+    </>
+  )}
+</div>

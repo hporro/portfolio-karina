@@ -1,0 +1,24 @@
+---
+// Country flags (flag-icons, MIT). Codes come from the Notion "Flags" field.
+import pe from '../assets/flags/pe.svg?url';
+import ec from '../assets/flags/ec.svg?url';
+import be from '../assets/flags/be.svg?url';
+import es from '../assets/flags/es.svg?url';
+import fr from '../assets/flags/fr.svg?url';
+import gb from '../assets/flags/gb.svg?url';
+import br from '../assets/flags/br.svg?url';
+
+const src: Record<string, string> = { pe, ec, be, es, fr, gb, br };
+
+interface Props {
+  codes: string[];
+  small?: boolean;
+}
+const { codes, small = false } = Astro.props;
+const shown = codes.filter((c) => src[c]);
+---
+{shown.length > 0 && (
+  <span class="flags" aria-hidden="true">
+    {shown.map((c) => <img class:list={['flag', { 'flag--sm': small }]} src={src[c]} alt="" width="22" height="16" />)}
+  </span>
+)}

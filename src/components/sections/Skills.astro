@@ -1,0 +1,143 @@
+---
+import Flags from '../Flags.astro';
+import { getItems } from '../../lib/content';
+import type { SectionProps } from './types';
+
+type Props = SectionProps;
+const { section, lang, t } = Astro.props;
+const [groups, languages, training] = await Promise.all([
+  getItems(lang, 'skills'),
+  getItems(lang, 'languages'),
+  getItems(lang, 'training'),
+]);
+---
+<section id="skills" class="wrap skills">
+  <div class="skills__head">
+    <h3 class="skills__title">{section.data.title}</h3>
+    {section.data.subtitle && <p class="skills__sub">{section.data.subtitle}</p>}
+  </div>
+  <div class="grid skills__grid">
+    {groups.map(({ data }) => (
+      <div class="box">
+        <h4 class="box__title">{data.title}</h4>
+        <ul class="chips">
+          {data.text.split('\n').map((s) => s.trim()).filter(Boolean).map((s) => <li class="chip">{s}</li>)}
+        </ul>
+      </div>
+    ))}
+    {languages.length > 0 && (
+      <div class="box">
+        <h4 class="box__title">{t('label.languages')}</h4>
+        <ul class="langs">
+          {languages.map(({ data }) => (
+            <li>
+              <span class="langs__name"><Flags codes={data.flags} small />{data.title}</span>
+              <span class="langs__level">{data.meta}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+    {training.length > 0 && (
+      <div class="box">
+        <h4 class="box__title">{t('label.training')}</h4>
+        {training.map(({ data }) => (
+          <div class="training">
+            <p class="training__title">{data.link ? <a href={data.link}>{data.title}</a> : data.title}</p>
+            <p class="training__meta">{data.meta}</p>
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .skills {
+    padding-top: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .skills__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    border-top: 1px solid var(--line);
+    padding-top: 40px;
+  }
+  .skills__title {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 30px;
+    color: var(--green);
+  }
+  .skills__sub {
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .skills__grid {
+    gap: 16px;
+  }
+  .box {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .box__title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--green);
+  }
+  .langs {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 15px;
+  }
+  .langs li {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    border-bottom: 1px solid var(--line-soft);
+    padding-bottom: 8px;
+  }
+  .langs li:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+  .langs__name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--ink-2);
+  }
+  .langs__level {
+    color: var(--muted);
+  }
+  .training {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .training + .training {
+    margin-top: 10px;
+  }
+  .training__title {
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--ink-2);
+  }
+  .training__meta {
+    font-size: 14px;
+    color: var(--muted);
+  }
+</style>

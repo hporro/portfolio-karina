@@ -1,0 +1,30 @@
+---
+import Base from '../../../layouts/Base.astro';
+import PageHeader from '../../../components/PageHeader.astro';
+import BlogCard from '../../../components/sections/BlogCard.astro';
+import { locales, type Locale } from '../../../i18n/config';
+import { useTranslations } from '../../../i18n/t';
+import { getLocalized, getSections } from '../../../lib/content';
+
+export function getStaticPaths() {
+  return locales.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Locale;
+const t = await useTranslations(lang);
+// Reuse the homepage "blog" section's heading so it's edited in one place.
+const head = (await getSections(lang)).find((s) => s.data.section === 'blog')?.data;
+const posts = await getLocalized('blog', lang);
+---
+<Base lang={lang} title={t('nav.blog')} path="blog/">
+  <PageHeader lang={lang} t={t} eyebrow={head?.eyebrow} title={head?.title ?? t('nav.blog')} />
+  <section class="band--sand">
+    <div class="wrap">
+      {posts.length > 0 ? (
+        <div class="grid">{posts.map(({ entry }) => <BlogCard entry={entry} lang={lang} t={t} />)}</div>
+      ) : (
+        <p class="empty">{t('label.no_posts')}</p>
+      )}
+    </div>
+  </section>
+</Base>
