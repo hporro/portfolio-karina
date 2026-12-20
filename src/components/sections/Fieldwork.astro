@@ -74,4 +74,28 @@ const d = section.data;
     line-height: 1.5;
     color: var(--body-2);
   }
+  /* Phones: a vertical timeline, line on the left. */
+  @media (max-width: 640px) {
+    .timeline {
+      display: flex;
+      flex-direction: column;
+      border-top: 0;
+      border-left: 2px solid var(--green);
+      margin-left: 5px;
+      gap: 28px;
+    }
+    .timeline li {
+      position: relative;
+      padding: 0 0 0 24px;
+    }
+    .timeline__dot {
+      position: absolute;
+      left: -7px;
+      top: 4px;
+      margin: 0;
+    }
+    .timeline__when {
+      margin-top: 0;
+    }
+  }
 </style>

@@ -47,7 +47,7 @@ different **Language**. Only `Status = Published` entries are built.
   to `public/notion-files/`; used by `site.avatar` and `site.cv`). Keys used: site.title,
   site.tagline, site.description, site.avatar, site.cv, social.email, social.linkedin,
   nav.* (home, about, projects, leadership, fieldwork, photography, writing, blog,
-  contact, language, skip), link.email, link.linkedin, button.read_post,
+  contact, language, skip, menu), link.email, link.linkedin, button.read_post,
   button.view_series, button.watch_film, button.back_home, label.featured_film,
   label.min_read, label.languages, label.training, label.no_posts, label.no_photos,
   notice.translation_missing, footer.copyright.
@@ -76,7 +76,7 @@ Notes:
 - `src/content.config.ts` defines the `pages`, `items`, `blog`, `photos` and `settings`
   collections; `src/lib/content.ts` has the query helpers (incl. translation fallback).
 - Site structure: `/[lang]/` (single-page homepage with sticky sidebar nav, as in the
-  mockup), `/[lang]/blog/`, `/[lang]/blog/[slug]/`, `/[lang]/photography/`,
+  mockup; under 900px it becomes a sticky top bar with a collapsible menu), `/[lang]/blog/`, `/[lang]/blog/[slug]/`, `/[lang]/photography/`,
   `/[lang]/photography/[slug]/`. Styles: `src/styles/global.css` + scoped component styles.
 - `src/i18n/t.ts` gives `useTranslations(lang)` -> `t('nav.home')` for Site settings
   labels; it falls back to English, then to the key itself.

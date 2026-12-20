@@ -36,7 +36,11 @@ const email = t('social.email');
       {avatar && <img class="sidebar__avatar" src={avatar} alt={t('site.avatar')} width="44" height="44" />}
       <a class="sidebar__name" href={home ? '#top' : getRelativeLocaleUrl(lang)}>{t('site.title')}</a>
       <p class="sidebar__tagline">{t('site.tagline')}</p>
+      <button class="sidebar__toggle" type="button" aria-expanded="false" aria-controls="sidebar-panel" aria-label={t('nav.menu')} hidden>
+        <span class="sidebar__burger" aria-hidden="true"></span>
+      </button>
     </div>
+    <div class="sidebar__panel" id="sidebar-panel">
     <nav aria-label={t('site.title')} class="sidebar__nav">
       {nav.map(([id, key]) => (
         <a href={home ? `#${id}` : homeAnchor(lang, id)} data-section={id}>{t(key)}</a>
@@ -56,8 +60,30 @@ const email = t('social.email');
         {email.includes('@') && <a href={`mailto:${email}`}>{t('link.email')}</a>}
       </div>
     </div>
+    </div>
   </div>
 </aside>
+
+<script>
+  // Phone layout: the menu collapses behind a button (progressive enhancement:
+  // without JavaScript the button stays hidden and the menu stays open).
+  const sidebar = document.querySelector<HTMLElement>('.sidebar')!;
+  const toggle = sidebar.querySelector<HTMLButtonElement>('.sidebar__toggle')!;
+  sidebar.classList.add('is-collapsible');
+  toggle.hidden = false;
+  const setOpen = (open: boolean) => {
+    sidebar.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+  };
+  toggle.addEventListener('click', () => setOpen(!sidebar.classList.contains('is-open')));
+  sidebar.querySelectorAll('.sidebar__nav a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && sidebar.classList.contains('is-open')) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+</script>
 
 {home && (
   <script>
@@ -106,22 +132,121 @@ const email = t('social.email');
       overflow-y: auto;
     }
   }
+  .sidebar__panel {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .sidebar__toggle {
+    display: none;
+  }
   @media (max-width: 899px) {
+    /* Compact bar at the top of the screen; the menu opens below it. */
     .sidebar {
       max-width: none;
       flex-basis: 100%;
       border-right: 0;
       border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 20;
     }
-    .sidebar__nav {
+    .sidebar__inner {
+      padding: 10px 0;
+      gap: 0;
+    }
+    .sidebar__id {
       flex-direction: row !important;
-      flex-wrap: wrap;
-      padding: 0 20px;
+      align-items: center;
+      gap: 12px !important;
+      padding: 0 20px !important;
+      min-height: 48px;
+    }
+    .sidebar__avatar {
+      width: 36px !important;
+      height: 36px !important;
+      flex: none;
+    }
+    .sidebar__name {
+      font-size: 20px !important;
+      flex: 1;
+      min-width: 0;
+    }
+    .sidebar__tagline {
+      display: none;
+    }
+    .sidebar__toggle:not([hidden]) {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+      width: 44px;
+      height: 44px;
+      margin-right: -8px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--green);
+      cursor: pointer;
+    }
+    .sidebar__burger,
+    .sidebar__burger::before,
+    .sidebar__burger::after {
+      display: block;
+      width: 22px;
+      height: 2px;
+      border-radius: 2px;
+      background: currentColor;
+      transition: transform 0.2s, background-color 0.2s;
+    }
+    .sidebar__burger {
+      position: relative;
+    }
+    .sidebar__burger::before,
+    .sidebar__burger::after {
+      content: '';
+      position: absolute;
+      left: 0;
+    }
+    .sidebar__burger::before {
+      top: -7px;
+    }
+    .sidebar__burger::after {
+      top: 7px;
+    }
+    .is-open .sidebar__burger {
+      background: transparent;
+    }
+    .is-open .sidebar__burger::before {
+      transform: translateY(7px) rotate(45deg);
+    }
+    .is-open .sidebar__burger::after {
+      transform: translateY(-7px) rotate(-45deg);
+    }
+    .sidebar__panel {
+      padding: 12px 0 8px;
+    }
+    .is-collapsible:not(.is-open) .sidebar__panel {
+      display: none;
+    }
+    .is-collapsible .sidebar__panel {
+      max-height: calc(100vh - 70px);
+      overflow-y: auto;
     }
     .sidebar__nav a {
-      border-left: 0 !important;
-      padding: 4px 10px !important;
-      border-radius: 999px;
+      min-height: 44px !important;
+      font-size: 16px !important;
+    }
+    .sidebar__links {
+      font-size: 15px !important;
+      gap: 20px !important;
+    }
+    .sidebar__links a {
+      padding: 8px 0;
+    }
+    .lang a {
+      min-height: 40px !important;
+      padding: 6px 16px !important;
     }
   }
   .sidebar__id,

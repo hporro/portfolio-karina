@@ -130,6 +130,12 @@ p {
 section[id] {
   scroll-margin-top: 16px;
 }
+@media (max-width: 899px) {
+  /* Keep headings clear of the sticky top bar after a menu jump. */
+  section[id] {
+    scroll-margin-top: 72px;
+  }
+}
 
 /* ---------- type ---------- */
 .eyebrow {
