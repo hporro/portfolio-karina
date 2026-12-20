@@ -1,0 +1,8 @@
+name = "karina-site-publish"
+main = "worker.mjs"
+compatibility_date = "2026-11-01"
+
+[vars]
+GITHUB_REPO = "hporro/portfolio-karina"
+GITHUB_BRANCH = "main"
+SITE_URL = "https://hporro.github.io/portfolio-karina/"

@@ -82,13 +82,19 @@ Notes:
   labels; it falls back to English, then to the key itself.
 - Rebuilds: on push to `main`, hourly schedule, the manual "Run workflow" button, and
   `repository_dispatch` with event type `notion-update`.
+- **Publish button in Notion**: a Notion "Send webhook" button on the "Karina's website"
+  page calls the Cloudflare Worker in `notion-hook/` (header `X-Publish-Secret`), which
+  runs the deploy workflow via `workflow_dispatch`. Its GitHub token is fine-grained with
+  only Actions read/write on this repo. A GET on the worker URL shows the latest deploy
+  status. Setup steps: `notion-hook/README.md`. Webhook buttons need a paid Notion plan.
 - Without `NOTION_TOKEN` locally the sync is skipped (empty or previous content). In CI a
   missing token fails the build on purpose.
 
 ## Secrets
 
-Only `NOTION_TOKEN` is secret: a read-only Notion internal integration token, stored as
-a GitHub Actions secret and in a local, git-ignored `.env`. Never commit it. The data
+`NOTION_TOKEN` is secret: a read-only Notion internal integration token, stored as
+a GitHub Actions secret and in a local, git-ignored `.env`. Never commit it. The publish
+worker's `GITHUB_TOKEN` and `HOOK_SECRET` live only as Cloudflare Worker secrets. The data
 source IDs in `notion.config.mjs` are not secret on their own. The integration must be
 connected to the "Karina's website" page in Notion to see the databases.
 
