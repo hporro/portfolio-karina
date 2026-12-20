@@ -22,27 +22,37 @@ antimicrobial resistance, science communication).
 | Repo | [hporro/portfolio-karina](https://github.com/hporro/portfolio-karina), public. Live at https://hporro.github.io/portfolio-karina/ (Pages source: GitHub Actions). |
 | Design | The mockup (`Karina Rojas Salvador website mockup.html`, in the project files) is a **starting idea, not a spec**. Only change the design direction when explicitly asked. |
 
-## Content standards (to be finalised)
+## Content model (Notion)
 
-All content needs a standard format in Notion so it maps cleanly to Astro content
-collections. Each Notion database entry should carry at least:
+All content lives under one Notion page, **"Karina's website"** (in hporro's workspace,
+shared with Karina), with four databases. Property names below are exact; the code
+depends on them. Translations are separate entries: same **Translation key**,
+different **Language**. Only `Status = Published` entries are built.
 
-- **Site pages and sections** (homepage, about/CV, contact, etc.): page or section key,
-  language, ordered blocks or fields (heading, body, image, links), status.
-- **Site settings and UI strings**: key, value in en/es/fr (e.g. nav labels, footer,
-  social links, SEO title and description).
-
-- **Blog post**: title, slug, language (en/es/fr), translation key (links the same post
-  across languages), publish date, status (draft/published), summary, cover image, tags.
-- **Photo work**: title, slug, language, translation key, date, location, series or
-  collection, images, caption/description, status.
+- **Pages**: sections of fixed pages. One entry per section per language.
+  `Title` (title), `Page` (home/about/contact), `Section` (hero/intro/highlights/
+  research/experience/education/contact; decides the layout component), `Language`
+  (en/es/fr), `Order` (number), `Status` (Draft/Published), `Subtitle`, `Image` (files),
+  `Image alt text`, `Button label`, `Button link`. Page body = section text.
+- **Site settings**: UI strings and settings. `Key` (title, e.g. `nav.home`,
+  `site.description`; the code looks these up, never rename), `Group`, `EN`, `ES`, `FR`,
+  `Notes`. Current keys: site.title, site.description, nav.home, nav.about, nav.blog,
+  nav.photography, nav.contact, button.read_more, notice.translation_missing,
+  footer.copyright, social.linkedin.
+- **Blog**: `Title`, `Slug`, `Language`, `Translation key`, `Date`, `Status`, `Summary`,
+  `Cover` (files), `Cover alt text`, `Tags` (multi-select). Page body = post.
+- **Photography**: `Title`, `Slug`, `Language`, `Translation key`, `Date`, `Location`,
+  `Series` (select), `Status`, `Images` (files; first is cover), `Alt text` (one line per
+  image, same order), `Description`, `Featured` (checkbox: show on homepage).
+  Page body = story.
 
 Notes:
-- Only `published` entries are built.
 - Notion file URLs expire, so images must be downloaded into the build at build time,
   never hotlinked.
-- A missing translation should fall back gracefully (e.g. show the post in its
-  original language with a notice) rather than 404.
+- A missing translation falls back to another language's version with the
+  `notice.translation_missing` string, rather than 404.
+- Adding a new section type or settings key needs a matching code change; adding
+  entries of existing types does not.
 
 ## Secrets
 
