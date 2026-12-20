@@ -1,16 +1,27 @@
 ---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
 import Base from '../../layouts/Base.astro';
-import { locales, placeholder, type Locale } from '../../i18n/config';
+import { locales, type Locale } from '../../i18n/config';
 
 export function getStaticPaths() {
   return locales.map((lang) => ({ params: { lang } }));
 }
 
 const lang = Astro.params.lang as Locale;
-const t = placeholder[lang];
+const sections = (await getCollection('pages', (e) => e.data.page === 'home' && e.data.lang === lang)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const rendered = await Promise.all(sections.map(async (s) => ({ ...s, Content: (await render(s)).Content })));
 ---
-<Base lang={lang} title={t.title} description={t.tagline}>
-  <h1>{t.title}</h1>
-  <p>{t.tagline}</p>
-  <p>{t.soon}</p>
+<Base lang={lang}>
+  {rendered.map(({ data, Content }) => (
+    <section class={`section section--${data.section}`}>
+      {data.section === 'hero' ? <h1>{data.title}</h1> : <h2>{data.title}</h2>}
+      {data.subtitle && <p class="subtitle">{data.subtitle}</p>}
+      {data.image && <Image src={data.image} alt={data.imageAlt} />}
+      <Content />
+      {data.buttonLabel && data.buttonLink && <a class="button" href={data.buttonLink}>{data.buttonLabel}</a>}
+    </section>
+  ))}
 </Base>

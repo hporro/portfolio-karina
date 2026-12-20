@@ -3,9 +3,15 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
-  # Lets you run the workflow by hand from the Actions tab.
-  # Step 3 adds a schedule and a trigger for Notion content changes.
+  # "Run workflow" button in the Actions tab: publish Notion edits right away.
   workflow_dispatch:
+  # Pick up Notion edits automatically, every hour.
+  schedule:
+    - cron: '17 * * * *'
+  # Lets an external service (e.g. a Notion automation) trigger a rebuild
+  # via the GitHub API with event_type "notion-update".
+  repository_dispatch:
+    types: [notion-update]
 
 permissions:
   contents: read
@@ -24,9 +30,9 @@ jobs:
         uses: actions/checkout@v7
       - name: Build with Astro
         uses: withastro/action@v6
-        # Step 3 adds Notion secrets here, e.g.:
-        # env:
-        #   NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
+        env:
+          # Read-only Notion integration token. Runs scripts/sync-notion.mjs via "prebuild".
+          NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
 
   deploy:
     needs: build

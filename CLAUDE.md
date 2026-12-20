@@ -54,10 +54,27 @@ Notes:
 - Adding a new section type or settings key needs a matching code change; adding
   entries of existing types does not.
 
+## How Notion content reaches the site
+
+- `scripts/sync-notion.mjs` runs before every build (`prebuild`/`predev`). It reads the
+  four Notion data sources listed in `notion.config.mjs`, writes Markdown/JSON to
+  `src/content/notion/` (git-ignored) and downloads every image into
+  `src/content/notion/assets/`, so Astro optimises them and nothing hotlinks Notion.
+- `scripts/notion-to-md.mjs` converts Notion blocks to Markdown (unit-tested, `npm test`).
+- `src/content.config.ts` defines the `pages`, `blog`, `photos` and `settings` collections.
+- `src/i18n/t.ts` gives `useTranslations(lang)` -> `t('nav.home')` for Site settings
+  labels; it falls back to English, then to the key itself.
+- Rebuilds: on push to `main`, hourly schedule, the manual "Run workflow" button, and
+  `repository_dispatch` with event type `notion-update`.
+- Without `NOTION_TOKEN` locally the sync is skipped (empty or previous content). In CI a
+  missing token fails the build on purpose.
+
 ## Secrets
 
-The Notion integration token and database IDs live in GitHub Actions secrets (and a
-local `.env` that is git-ignored). Never commit them.
+Only `NOTION_TOKEN` is secret: a read-only Notion internal integration token, stored as
+a GitHub Actions secret and in a local, git-ignored `.env`. Never commit it. The data
+source IDs in `notion.config.mjs` are not secret on their own. The integration must be
+connected to the "Karina's website" page in Notion to see the databases.
 
 ## Working conventions
 

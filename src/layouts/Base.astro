@@ -1,35 +1,60 @@
 ---
 import { getRelativeLocaleUrl } from 'astro:i18n';
 import { locales, localeNames, type Locale } from '../i18n/config';
+import { useTranslations } from '../i18n/t';
 
 interface Props {
   lang: Locale;
-  title: string;
+  title?: string;
   description?: string;
 }
 const { lang, title, description } = Astro.props;
+const t = await useTranslations(lang);
+const siteTitle = t('site.title');
+const pageTitle = title && title !== siteTitle ? `${title} · ${siteTitle}` : siteTitle;
+
+const nav = [
+  { key: 'nav.home', path: '' },
+  { key: 'nav.about', path: 'about/' },
+  { key: 'nav.blog', path: 'blog/' },
+  { key: 'nav.photography', path: 'photography/' },
+  { key: 'nav.contact', path: 'contact/' },
+];
 ---
 <!doctype html>
 <html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    {description && <meta name="description" content={description} />}
+    <title>{pageTitle}</title>
+    <meta name="description" content={description ?? t('site.description')} />
     {locales.map((l) => (
       <link rel="alternate" hreflang={l} href={new URL(getRelativeLocaleUrl(l), Astro.site)} />
     ))}
   </head>
   <body>
-    <nav aria-label="Language">
-      {locales.map((l) => (
-        <a href={getRelativeLocaleUrl(l)} aria-current={l === lang ? 'page' : undefined} lang={l}>
-          {localeNames[l]}
-        </a>
-      ))}
-    </nav>
+    <header>
+      <a href={getRelativeLocaleUrl(lang)}>{siteTitle}</a>
+      <nav aria-label="Main">
+        <ul>
+          {nav.map((item) => (
+            <li><a href={getRelativeLocaleUrl(lang, item.path)}>{t(item.key)}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <nav aria-label="Language">
+        {locales.map((l) => (
+          <a href={getRelativeLocaleUrl(l)} aria-current={l === lang ? 'page' : undefined} lang={l}>
+            {localeNames[l]}
+          </a>
+        ))}
+      </nav>
+    </header>
     <main>
       <slot />
     </main>
+    <footer>
+      <p>{t('footer.copyright')}</p>
+    </footer>
   </body>
 </html>
