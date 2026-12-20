@@ -7,7 +7,7 @@ type Props = SectionProps;
 const { section, lang } = Astro.props;
 const items = await getItems(lang, 'stats');
 ---
-<section class="band--dark" aria-labelledby="stats-title">
+<section class="band--plain" aria-labelledby="stats-title">
   <h2 id="stats-title" class="visually-hidden">{section.data.title}</h2>
   <ul class="stats">
     {items.map(({ data }) => (
@@ -33,11 +33,12 @@ const items = await getItems(lang, 'stats');
   .stats__value {
     font-family: var(--serif);
     font-size: 32px;
+    color: var(--green);
   }
   .stats__label {
     margin-top: 4px;
     font-size: 14px;
-    color: var(--on-dark-2);
+    color: var(--muted);
   }
   .stats__flags {
     margin-top: 8px;

@@ -26,7 +26,7 @@
   --on-dark-2: #c5d3c0;
   --serif: 'Newsreader', Georgia, serif;
   --sans: 'Inter', system-ui, sans-serif;
-  --radius: 16px;
+  --radius: 4px;
 }
 
 *,
@@ -121,11 +121,11 @@ p {
   background: var(--green);
   color: var(--on-dark);
 }
-.band--sand {
-  background: var(--sand);
-}
-.band--white {
-  background: var(--surface);
+/* Sections share the page background and are divided by a plain rule. */
+.band--sand,
+.band--white,
+.band--plain {
+  border-top: 1px solid var(--line);
 }
 section[id] {
   scroll-margin-top: 16px;
@@ -139,14 +139,11 @@ section[id] {
 
 /* ---------- type ---------- */
 .eyebrow {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--rust);
+  font-size: 15px;
+  color: var(--muted);
 }
 .band--dark .eyebrow {
-  color: var(--peach);
+  color: var(--on-dark-2);
 }
 .h2 {
   font-family: var(--serif);
@@ -212,7 +209,7 @@ section[id] {
   justify-content: center;
   min-height: 48px;
   padding: 0 24px;
-  border-radius: 999px;
+  border-radius: 3px;
   text-decoration: none;
   font-weight: 600;
   font-size: 15px;
@@ -266,9 +263,8 @@ section[id] {
   gap: 20px;
 }
 .card {
-  background: var(--surface);
-  border-radius: var(--radius);
-  padding: 28px;
+  border-top: 1px solid var(--ink-2);
+  padding: 20px 0 8px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -292,42 +288,30 @@ section[id] {
 }
 a.card {
   text-decoration: none;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
-a.card:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(31, 58, 46, 0.08);
+a.card:hover .card__title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .chips {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  flex-direction: column;
+  gap: 4px;
   padding: 0;
   margin: 0;
   list-style: none;
 }
 .chip {
-  padding: 7px 12px;
-  border-radius: 999px;
-  background: var(--chip);
-  font-size: 14px;
-  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--body);
 }
 .tag {
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: #dce3d6;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--green);
+  font-size: 13px;
+  color: var(--muted);
 }
-.tag:nth-of-type(3n + 2) {
-  background: #f2dccb;
-  color: #7a3417;
-}
-.tag:nth-of-type(3n) {
-  background: var(--chip);
-  color: var(--ink-2);
+.tag + .tag::before {
+  content: '· ';
 }
 .flags {
   display: flex;
@@ -385,7 +369,7 @@ a.card:hover {
   color: var(--green);
 }
 .prose img {
-  border-radius: 12px;
+  border-radius: 2px;
 }
 .prose hr {
   border: 0;
