@@ -19,7 +19,7 @@ antimicrobial resistance, science communication).
 | Content source | **Notion, for everything.** Karina must be able to edit *all* site content from Notion: the homepage (hero, intro, highlights), about/CV, projects, contact details, navigation labels and other UI text, plus blog posts and photo work. The site pulls it at build time. She should never need to touch the repo. Code holds layout and styling only; no hardcoded copy. |
 | Hosting | **GitHub Pages** for now. A custom domain may be added later, so keep `site`/`base` in `astro.config` easy to change. |
 | CI/CD | **GitHub Actions**: build and deploy to Pages on push to `main`, plus a way to rebuild when Notion content changes (scheduled and/or manual trigger). |
-| Repo | Starting from scratch (no GitHub repo yet at the time of writing). |
+| Repo | [hporro/portfolio-karina](https://github.com/hporro/portfolio-karina), public. Live at https://hporro.github.io/portfolio-karina/ (Pages source: GitHub Actions). |
 | Design | The mockup (`Karina Rojas Salvador website mockup.html`, in the project files) is a **starting idea, not a spec**. Only change the design direction when explicitly asked. |
 
 ## Content standards (to be finalised)
