@@ -83,18 +83,13 @@ const shown = [...photos].sort((a, b) => Number(b.entry.data.featured) - Number(
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
-    transition: transform 0.15s ease;
-  }
-  .film:hover .film__play {
-    transform: scale(1.06);
   }
   .film__badge {
     position: absolute;
     left: 16px;
     top: 16px;
-    padding: 6px 10px;
-    border-radius: 999px;
+    padding: 4px 8px;
+    border-radius: 2px;
     background: rgba(22, 41, 31, 0.85);
     font-size: 13px;
     color: var(--on-dark);

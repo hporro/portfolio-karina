@@ -294,30 +294,29 @@ const email = t('social.email');
   }
   .sidebar__nav a[aria-current] {
     border-left-color: var(--rust);
-    background: #f2eee5;
     color: var(--green);
     font-weight: 600;
   }
   .lang {
     display: flex;
     width: fit-content;
-    border: 1px solid #c9c3b4;
-    border-radius: 999px;
-    overflow: hidden;
+    gap: 2px;
+    margin-left: -8px;
     font-size: 13px;
     font-weight: 600;
   }
   .lang a {
-    padding: 6px 12px;
+    padding: 6px 8px;
     min-height: 32px;
     display: inline-flex;
     align-items: center;
     text-decoration: none;
-    color: var(--green);
+    color: var(--muted);
   }
   .lang a[aria-current] {
-    background: var(--green);
-    color: #fff;
+    color: var(--green);
+    text-decoration: underline;
+    text-underline-offset: 4px;
   }
   .sidebar__links {
     display: flex;

@@ -44,7 +44,7 @@ const avatar = t.file('site.avatar');
       <Sidebar lang={lang} t={t} paths={Object.fromEntries(locales.map((l) => [l, pathFor(l)]))} home={home} />
       <main id="main" class="content">
         <slot />
-        <footer class="footer band--dark">
+        <footer class="footer">
           <div class="footer__inner">{t('footer.copyright')}</div>
         </footer>
       </main>
@@ -57,8 +57,8 @@ const avatar = t.file('site.avatar');
     max-width: 1200px;
     margin: 0 auto;
     padding: 24px 32px;
-    border-top: 1px solid #3c5848;
+    border-top: 1px solid var(--line);
     font-size: 13px;
-    color: #b5c4b0;
+    color: var(--muted);
   }
 </style>

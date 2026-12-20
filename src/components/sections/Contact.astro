@@ -6,15 +6,15 @@ type Props = SectionProps;
 const { section, lang } = Astro.props;
 const d = section.data;
 ---
-<section id="contact" class="band--dark">
+<section id="contact" class="band--plain">
   <div class="wrap contact">
     <div class="contact__text">
       <h2 class="contact__title">{d.title}</h2>
       {d.subtitle && <p class="lead contact__lead">{d.subtitle}</p>}
     </div>
     <div class="contact__actions">
-      {d.buttonLabel && d.buttonLink && <a class="btn btn--peach" href={resolveLink(d.buttonLink, lang)}>{d.buttonLabel}</a>}
-      {d.button2Label && d.button2Link && <a class="btn" href={resolveLink(d.button2Link, lang)}>{d.button2Label}</a>}
+      {d.buttonLabel && d.buttonLink && <a class="btn btn--solid" href={resolveLink(d.buttonLink, lang)}>{d.buttonLabel}</a>}
+      {d.button2Label && d.button2Link && <a class="btn btn--outline" href={resolveLink(d.button2Link, lang)}>{d.button2Label}</a>}
     </div>
   </div>
 </section>
@@ -39,19 +39,14 @@ const d = section.data;
     font-weight: 400;
     font-size: clamp(36px, 4.5vw, 48px);
     line-height: 1.1;
-    color: #fff;
+    color: var(--green);
   }
   .contact__lead {
     font-size: 18px;
   }
   .contact__actions {
-    flex: 1 1 280px;
-    min-width: 0;
     display: flex;
-    flex-direction: column;
+    flex-wrap: wrap;
     gap: 12px;
-  }
-  .contact__actions .btn {
-    min-height: 52px;
   }
 </style>
